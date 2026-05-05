@@ -36,8 +36,8 @@ implementation
 
 uses
   System.SysUtils,
-  System.RegularExpressions,
   uValidadorCPF,
+  uValidadorEmail,
   uValidadorUniforme;
 
 constructor TFuncionarioService.Create;
@@ -57,8 +57,6 @@ begin
 end;
 
 procedure TFuncionarioService.ValidarFuncionario(AFuncionario: TFuncionario; AIdIgnorar: Integer);
-const
-  EMAIL_CARACTERES = '^[A-Za-z0-9._%%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$';
 begin
   if not Assigned(AFuncionario) then
     raise EArgumentException.Create('Funcionário não informado.');
@@ -74,7 +72,7 @@ begin
   if Trim(AFuncionario.Email) = '' then
     raise EArgumentException.Create('E-mail é obrigatório.');
 
-  if not TRegEx.IsMatch(Trim(AFuncionario.Email), EMAIL_CARACTERES) then
+  if not TValidadorEmail.Validar(AFuncionario.Email) then
     raise EArgumentException.Create('E-mail inválido.');
 
   if FFuncionarioRepository.CpfJaCadastrado(AFuncionario.Cpf, AIdIgnorar) then
